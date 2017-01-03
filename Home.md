@@ -21,8 +21,8 @@ I am developing a windows svc.  The service writes test info and errors to a log
 1.3.1.0 on 4/30/2013 ### BUG FIX #### Since I am now reading the BOM characters out of the target file, I forgot to include the open for share indicator when opening the FileReader.  That means the app. fails when attempting to open a file that is already in use by another file.  Fail!  I fixed that in version 1.3.1.0 I apologize for any inconvenience.   
 Without this fix, if you run this against a file that is being written to by another process (the entire point of tailFile) then you will get an error that you cannot open the file because it is already in use. 
 The code fix is as simple as adding one parameter on one line of the code where I open the target file to read the BOM.  Please note that last parameter on the following line. 
-Hide   Copy Code
-reader = new FileStream(inArgs[0], FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
+
+    `reader = new FileStream(inArgs[0], FileMode.Open, FileAccess.Read, FileShare.ReadWrite);`
 
 
 # Updated To Support Alternate File Formats 
