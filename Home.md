@@ -113,7 +113,8 @@ Here are some sample command lines to show you how to run the utility.
 **Note**: The last two arguments denoted in the [ ] (square brackets) are optional. You can have one or the other, neither or both.  However, if you have both, the [filetype] must come first.
  
 # Starting the Utility Without Any Arguments Provides Sample Command-Lines 
- 
+ ![start with no params](http://raddev.us/images/github/tailfile2.png)
+
 To stop the program when continually tracing do one of the following: 
 * `CTRL-C` 
 * `q <ENTER>`
@@ -125,35 +126,42 @@ Basically, it implements a timer which checks the size of the file.  If the file
 # Starting The Program
 The code will only run if it is supplied with 2 or 3 arguments.  If you supply less or more you will see an error message and a usage statement showing you how to use the program.
 That code is handled in the main program loop as a switch statement.
-Providing Two Arguments Runs DisplayBytes()
-The DisplayBytes() method does the following:
-1. grabs the number of bytes you want to read from the arguments
-2. Opens a filestream (name of file provided in args) using a filemode (bold in snippet below)  which allows other processes to still access (read/write) the file while tailFile is accessing the file.  This is very important because we only want to read bytes for display and we do not want to interrupt other processes which are writing to the file. 
+
+# Providing Two Arguments Runs DisplayBytes()
+The `DisplayBytes()` method does the following:
+
+**1.** grabs the number of bytes you want to read from the arguments
+
+**2.** Opens a filestream (name of file provided in args) using a filemode (bold in snippet below)  which allows other processes to still access (read/write) the file while tailFile is accessing the file.  This is very important because we only want to read bytes for display and we do not want to interrupt other processes which are writing to the file. 
 Hide   Copy Code
 fs = new FileStream(args[0], FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
 
+**3.** After we open the file then we want to make sure that we are not attempting to read more bytes (args value) from the file than actually exist in the file, so I do that with the one line of code shown in the snippet below.  This line uses the ternary operator to do a comparison of numberOfBytesToDisplay to the file.Length. If number of bytes to display is less then it uses that value, if it is equal to or greater than the size of the file then it uses the file length to determine the number of bytes to display.
 
-3. After we open the file then we want to make sure that we are not attempting to read more bytes (args value) from the file than actually exist in the file, so I do that with the one line of code shown in the snippet below.  This line uses the ternary operator to do a comparison of numberOfBytesToDisplay to the file.Length. If number of bytes to display is less then it uses that value, if it is equal to or greater than the size of the file then it uses the file length to determine the number of bytes to display.
-Hide   Copy Code
-numberOfBytesToDisplay = numberOfBytesToDisplay < fs.Length ? numberOfBytesToDisplay : fs.Length;
-4. Next the program seeks backwards (notice the -numberOfBytesToDisplay passed in to Seek() ) through the file to the place where the first byte we want to read is and then reads the bytes into a buffer.  
-Hide   Copy Code
-fs.Seek(-numberOfBytesToDisplay, SeekOrigin.End);
-Hide   Copy Code
-fs.Read(buf, 0, (int)numberOfBytesToDisplay);
+     `numberOfBytesToDisplay = numberOfBytesToDisplay < fs.Length ? numberOfBytesToDisplay : fs.Length;`
+
+**4.** Next the program seeks backwards (notice the -numberOfBytesToDisplay passed in to Seek() ) through the file to the place where the first byte we want to read is and then reads the bytes into a buffer.  
+
+     `fs.Seek(-numberOfBytesToDisplay, SeekOrigin.End);`
+
+      `fs.Read(buf, 0, (int)numberOfBytesToDisplay);`
 
 
-All of the code is wrapped in a try...catch in case any exception is thrown it will display an error and call ExitProc().  ExitProc() displays a message and makes sure the main wait loop (Do...While) is exited by killing the process.
-Why ExitProc ()? 
+All of the code is wrapped in a `try...catch` in case any exception is thrown it will display an error and call `ExitProc()`. ` ExitProc() `displays a message and makes sure the main wait loop (Do...While) is exited by killing the process.
+
+# Why ExitProc ()? 
 ExitProc method is necessary because this is a Console App and I use the ReadLine() method to cause the process to continue.  ExitProc() gives me a way to provide an error message to the user before closing and then to kill the process using the System.Diagnostics library (MS C# core).
-Continuous Tail, Timer and UpdateDisplayBytes()
-When you provide a third argument to the program of -c then the program will start a timer which runs every 500ms.  I have tested this and because it only checks to see if there is a change to the file it does not cause the program to eat your processor. 
-Timer Elapsed Method
-When the timer elapses it checks to see if the file has changed with the following line of
-Hide   Copy Code
-if (checkedSize > currentFileSize)
 
+# Continuous Tail, Timer and UpdateDisplayBytes()
+When you provide a third argument to the program of -c then the program will start a timer which runs every 500ms.  I have tested this and because it only checks to see if there is a change to the file it does not cause the program to eat your processor. 
+
+# Timer Elapsed Method
+When the timer elapses it checks to see if the file has changed with the following line of
+
+     `if (checkedSize > currentFileSize)`
 
 If the file size has not changed, then nothing is done.  It's very efficient so your processor isn't eaten up, even though there is a timer running.
-Finally, if the file has changed, the DisplayUpdateBytes() simply checks the number of bytes the file has increased since it last checked and then it writes those bytes to the console.  Simple as that.
+
+Finally, if the file has changed, the D`isplayUpdateBytes()` simply checks the number of bytes the file has increased since it last checked and then it writes those bytes to the console.  Simple as that.
+
 Try it out, I think it works well and it's helping me watch my Windows service. 
