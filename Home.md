@@ -22,7 +22,7 @@ I am developing a windows svc.  The service writes test info and errors to a log
 Without this fix, if you run this against a file that is being written to by another process (the entire point of tailFile) then you will get an error that you cannot open the file because it is already in use. 
 The code fix is as simple as adding one parameter on one line of the code where I open the target file to read the BOM.  Please note that last parameter on the following line. 
 
-    `reader = new FileStream(inArgs[0], FileMode.Open, FileAccess.Read, FileShare.ReadWrite);`
+    reader = new FileStream(inArgs[0], FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
 
 
 # Updated To Support Alternate File Formats 
@@ -138,13 +138,13 @@ fs = new FileStream(args[0], FileMode.Open, FileAccess.Read, FileShare.ReadWrite
 
 **3.** After we open the file then we want to make sure that we are not attempting to read more bytes (args value) from the file than actually exist in the file, so I do that with the one line of code shown in the snippet below.  This line uses the ternary operator to do a comparison of numberOfBytesToDisplay to the file.Length. If number of bytes to display is less then it uses that value, if it is equal to or greater than the size of the file then it uses the file length to determine the number of bytes to display.
 
-     `numberOfBytesToDisplay = numberOfBytesToDisplay < fs.Length ? numberOfBytesToDisplay : fs.Length;`
+     numberOfBytesToDisplay = numberOfBytesToDisplay < fs.Length ? numberOfBytesToDisplay : fs.Length;
 
 **4.** Next the program seeks backwards (notice the -numberOfBytesToDisplay passed in to Seek() ) through the file to the place where the first byte we want to read is and then reads the bytes into a buffer.  
 
-     `fs.Seek(-numberOfBytesToDisplay, SeekOrigin.End);`
+     fs.Seek(-numberOfBytesToDisplay, SeekOrigin.End);`
 
-      `fs.Read(buf, 0, (int)numberOfBytesToDisplay);`
+     fs.Read(buf, 0, (int)numberOfBytesToDisplay);`
 
 
 All of the code is wrapped in a `try...catch` in case any exception is thrown it will display an error and call `ExitProc()`. ` ExitProc() `displays a message and makes sure the main wait loop (Do...While) is exited by killing the process.
@@ -158,7 +158,7 @@ When you provide a third argument to the program of -c then the program will sta
 # Timer Elapsed Method
 When the timer elapses it checks to see if the file has changed with the following line of
 
-     `if (checkedSize > currentFileSize)`
+     if (checkedSize > currentFileSize)
 
 If the file size has not changed, then nothing is done.  It's very efficient so your processor isn't eaten up, even though there is a timer running.
 
