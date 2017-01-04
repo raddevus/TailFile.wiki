@@ -142,9 +142,9 @@ fs = new FileStream(args[0], FileMode.Open, FileAccess.Read, FileShare.ReadWrite
 
 **4.** Next the program seeks backwards (notice the -numberOfBytesToDisplay passed in to Seek() ) through the file to the place where the first byte we want to read is and then reads the bytes into a buffer.  
 
-     fs.Seek(-numberOfBytesToDisplay, SeekOrigin.End);`
+     fs.Seek(-numberOfBytesToDisplay, SeekOrigin.End);
 
-     fs.Read(buf, 0, (int)numberOfBytesToDisplay);`
+     fs.Read(buf, 0, (int)numberOfBytesToDisplay);
 
 
 All of the code is wrapped in a `try...catch` in case any exception is thrown it will display an error and call `ExitProc()`. ` ExitProc() `displays a message and makes sure the main wait loop (Do...While) is exited by killing the process.
